@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Master - 雅思备考大本营</title>
+    <style>
+        /* ==========================================================================
+           1. 全局样式与主题变量
+           ========================================================================== */
+        :root {
+            --bg-color: #f4f7f6;
+            --panel-bg: #ffffff;
+            --primary-color: #00796b;
+            --text-color: #2c3e50;
+            --muted-text: #7f8c8d;
+            --border-color: #e0e0e0;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --panel-bg: #1e1e1e;
+            --primary-color: #00bfa5;
+            --text-color: #e0e0e0;
+            --muted-text: #a0a0a0;
+            --border-color: #333333;
+        }
+
+        [data-theme="warm"] {
+            --bg-color: #fbf6ec;
+            --panel-bg: #fffdf9;
+            --primary-color: #b97a57;
+            --text-color: #4a3c31;
+            --muted-text: #8c7662;
+            --border-color: #eedec8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* ==========================================================================
+           2. 侧边导航栏布局
+           ========================================================================== */
+        aside {
+            width: 260px;
+            background-color: var(--panel-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 30px 20px;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .brand h1 {
+            font-size: 22px;
+            color: var(--primary-color);
+            letter-spacing: 1px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        nav {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-grow: 1;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            text-align: left;
+            padding: 14px 16px;
+            font-size: 16px;
+            color: var(--text-color);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--bg-color);
+        }
+
+        .nav-btn.active {
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+            font-weight: bold;
+        }
+
+        .theme-switcher {
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .theme-title {
+            font-size: 12px;
+            color: var(--muted-text);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .theme-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .theme-btn {
+            flex: 1;
+            padding: 8px;
+            font-size: 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--panel-bg);
+            color: var(--text-color);
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .theme-btn:hover {
+            background-color: var(--bg-color);
+        }
+
+        /* ==========================================================================
+           3. 右侧中央核心工作区
+           ========================================================================== */
+        main {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .module-panel {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .module-panel.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================================================
+           4. 记忆卡片特有 UI 样式
+           ========================================================================== */
+        .module-header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .module-header p {
+            color: var(--muted-text);
+            font-size: 15px;
+        }
+
+        .level-container {
+            margin-bottom: 25px; 
+            display: flex; 
+            gap: 12px; 
+            justify-content: center;
+        }
+
+        .level-btn {
+            background-color: var(--panel-bg);
+            color: #00796b;
+            border: 2px solid #00796b;
+            padding: 8px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.23s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .level-btn:hover {
+            transform: translateY(-1px);
+            background-color: #e0f2f1;
+        }
+
+        .level-btn.active {
+            background-color: #00796b !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 10px rgba(0,121,107,0.2);
+        }
+
+        .card-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            margin-top: 10px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 600px;
+            min-height: 320px;
+            background-color: #f4fbf9; 
+            border: 1px dashed #00796b; 
+            border-radius: 16px;
+            cursor: pointer;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,121,107,0.06);
+        }
+
+        .card-text-front {
+            font-size: 42px;
+            font-weight: 700;
+            color: #2c3e50;
+            letter-spacing: -0.5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .card-text-back {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #2c3e50;
+            white-space: pre-wrap;
+            text-align: left;
+            width: 100%;
+        }
+
+        /* 声音与音标小样式区 */
+        .audio-btn {
+            background-color: #00796b;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            font-size: 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .audio-btn:hover {
+            background-color: #004d40;
+        }
+
+        .phonetic-text {
+            color: #e67e22;
+            font-family: "Lucida Sans Unicode", sans-serif;
+            font-size: 18px;
+            font-weight: normal;
+        }
+
+        /* 专门高亮显眼的中文释义样式 */
+        .chinese-translation-box {
+            margin-top: 18px;
+            padding-top: 15px;
+            border-top: 1px dashed #b2dfdb;
+            color: #00796b;
+            font-weight: bold;
+            font-size: 17px;
+        }
+
+        .action-btn {
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+            border: none;
+            padding: 14px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,121,107,0.15);
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(0,121,107,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="brand">
+            <h1>🇬🇧 IELTS Master</h1>
+        </div>
+        
+        <nav>
+            <button id="nav-reading-btn" class="nav-btn active" onclick="switchModule('reading', this)">📖 阅读学术词</button>
+            <button id="nav-writing-btn" class="nav-btn" onclick="switchModule('writing', this)">✍️ 写作黄金句</button>
+            <button id="nav-stats-btn" class="nav-btn" onclick="switchModule('stats', this)">📊 进度仪表盘</button>
+        </nav>
+
+        <div class="theme-switcher">
+            <span class="theme-title">视觉风格</span>
+            <div class="theme-group">
+                <button class="theme-btn" onclick="setTheme('fresh')">Fresh</button>
+                <button class="theme-btn" onclick="setTheme('dark')">Dark</button>
+                <button class="theme-btn" onclick="setTheme('warm')">Warm</button>
+            </div>
+        </div>
+    </aside>
+
+    <main>
+        <div id="reading" class="module-panel active">
+            <div class="module-header">
+                <p style="font-size: 16px; color: #555; margin-bottom: 20px;">点击卡片可在“英文正面”与“详细释义背面”之间翻转。</p>
+            </div>
+
+            <div class="level-container">
+                <button class="level-btn" id="btn-warmup" onclick="changeLevel('warmup')">🌱 热身词</button>
+                <button class="level-btn" id="btn-inter" onclick="changeLevel('inter')">⭐ 中级词</button>
+                <button class="level-btn" id="btn-hard" onclick="changeLevel('hard')">🔥 高级词</button>
+                <button class="level-btn" id="btn-gre" onclick="changeLevel('gre')">🚀 GRE地狱词</button>
+            </div>
+            
+            <div class="card-container">
+                <div class="card" onclick="toggleCard('read-back')">
+                    <div id="read-front" class="card-text-front">
+                        <span id="word-target">正在同步高分词库...</span>
+                        <div id="audio-and-phonetic-area" style="display:none;" onclick="event.stopPropagation();">
+                            <span id="phonetic-target" class="phonetic-text"></span>
+                            <button class="audio-btn" onclick="playCurrentWordAudio()">🔊 听发音</button>
+                        </div>
+                    </div>
+                    <div id="read-back" class="card-text-back" style="display: none;"></div>
+                </div>
+                <button class="action-btn" onclick="nextReadingCard()">下一个学术词 →</button>
+            </div>
+        </div>
+
+        <div id="writing" class="module-panel">
+            <div class="module-header">
+                <h2>大作文高分表达语料库</h2>
+                <p>点击卡片显示中文释义与同义替换结构。</p>
+            </div>
+            <div class="card-container">
+                <div class="card" onclick="toggleCard('write-back')">
+                    <div id="write-front" class="card-text-front" style="font-size: 22px; text-align: left;">There is a fierce debate over whether technological advancements have isolated individuals from their communities.</div>
+                    <div id="write-back" class="card-text-back" style="display: none;">💡 中文翻译：关于科技进步是否使人与社区相隔离，存在着激烈的辩论。<br><br>🔥 高分替换结构：A highly contentious issue is whether...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="stats" class="module-panel">
+            <div class="module-header">
+                <h2>备考行为轨迹追踪</h2>
+                <p>实时反馈你今天的学术沉淀数据。</p>
+            </div>
+            <p style="color: var(--muted-text);">数据引擎正在准备就绪...</p>
+        </div>
+    </main>
+
+    <script>
+        let currentLevelWords = [];
+        let curReadIdx = 0;
+        let currentLoadedWordString = ""; // 记录当前正在念的单词
+    </script>
+
+    <script src="warm-up.js"></script>
+    <script src="intermediate.js"></script>
+    <script src="hard.js"></script>
+    <script src="high-frequency-gre.js"></script>
+
+    <script>
+        // 核心关卡切换
+        function changeLevel(level) {
+            let buttons = document.querySelectorAll('.level-btn');
+            if(buttons) {
+                buttons.forEach(btn => btn.classList.remove('active'));
+            }
+
+            if (level === 'warmup') {
+                currentLevelWords = typeof warmupWords !== 'undefined' ? warmupWords : [];
+                let b = document.getElementById('btn-warmup'); if(b) b.classList.add('active');
+            }
+            if (level === 'inter') {
+                currentLevelWords = typeof interWords !== 'undefined' ? interWords : [];
+                let b = document.getElementById('btn-inter'); if(b) b.classList.add('active');
+            }
+            if (level === 'hard') {
+                currentLevelWords = typeof hardWords !== 'undefined' ? hardWords : [];
+                let b = document.getElementById('btn-hard'); if(b) b.classList.add('active');
+            }
+            if (level === 'gre') {
+                currentLevelWords = typeof greWords !== 'undefined' ? greWords : [];
+                let b = document.getElementById('btn-gre'); if(b) b.classList.add('active');
+            }
+
+            if(currentLevelWords && currentLevelWords.length > 0) {
+                curReadIdx = Math.floor(Math.random() * currentLevelWords.length);
+                showCurrentWord();
+            } else {
+                document.getElementById('word-target').innerText = "暂无数据";
+                document.getElementById('audio-and-phonetic-area').style.display = 'none';
+                document.getElementById('read-back').innerText = "请检查对应的.js文件是否加载粘贴正确";
+            }
+        }
+
+        // 渲染单词核心逻辑
+        function showCurrentWord() {
+            if(!currentLevelWords || currentLevelWords.length === 0) return;
+            let currentData = currentLevelWords[curReadIdx]; 
+            
+            // 1. 更新当前单词字符串
+            currentLoadedWordString = currentData.word;
+            
+            // 2. 正面显示单词主体
+            document.getElementById('word-target').innerText = currentLoadedWordString;
+            document.getElementById('phonetic-target').innerText = ""; // 先清空旧音标
+            document.getElementById('audio-and-phonetic-area').style.display = 'block'; // 亮出发音区
+            
+            // 3. 组装背面英文内容
+            let defText = `💡 <b>Definition:</b>\n${currentData.definition}`;
+            let exText = currentData.example ? `\n\n📝 <b>Example:</b>\n${currentData.example}` : '';
+            let transHTML = `\n\n<div id="direct-cn-box" class="chinese-translation-box">🇨🇳 正在智能查阅中文翻译与音标...</div>`;
+            
+            document.getElementById('read-back').innerHTML = defText + exText + transHTML;
+            document.getElementById('read-back').style.display = 'none'; // 重置为正面折叠状态
+            
+            // 4. 发起异步网络查询：获取音标与翻译
+            fetchTranslationAndPhonetic(currentLoadedWordString);
+        }
+
+        // 异步查询音标与中文翻译
+        function fetchTranslationAndPhonetic(word) {
+            // 通道1：先去公开词典API捞音标
+            let dictUrl = `https://api.dictionaryapi.dev/api/v2/entries/en/${word}`;
+            fetch(dictUrl)
+                .then(res => res.json())
+                .then(data => {
+                    if(data && data[0] && data[0].phonetic) {
+                        document.getElementById('phonetic-target').innerText = data[0].phonetic;
+                    } else if(data && data[0] && data[0].phonetics && data[0].phonetics.length > 0) {
+                        // 寻找不为空的音标
+                        for(let p of data[0].phonetics) {
+                            if(p.text) {
+                                document.getElementById('phonetic-target').innerText = p.text;
+                                break;
+                            }
+                        }
+                    }
+                })
+                .catch(e => console.log("音标小通道休眠:", e));
+
+            // 通道2：万能翻译通道，获取中文释义
+            let translateUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q=${encodeURIComponent(word)}`;
+            fetch(translateUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data[0] && data[0][0] && data[0][0][0]) {
+                        let chineseResult = data[0][0][0];
+                        let directBox = document.getElementById('direct-cn-box');
+                        if (directBox) {
+                            directBox.innerHTML = `🇨🇳 <b>中文同义替换与释义：</b>\n${chineseResult}`;
+                        }
+                    }
+                })
+                .catch(err => {
+                    let directBox = document.getElementById('direct-cn-box');
+                    if (directBox) directBox.innerHTML = `🇨🇳 <b>中文同义替换与释义：</b>\n翻译稍微慢了，点击“下一个学术词”刷新重试`;
+                });
+        }
+
+        // 调用原生浏览器引擎朗读单词 (Web Speech API)
+        function playCurrentWordAudio() {
+            if(!currentLoadedWordString) return;
+            // 创建语音播报实例
+            let utterance = new SpeechSynthesisUtterance(currentLoadedWordString);
+            utterance.lang = 'en-US'; // 设置为美式英语发音（如果你喜欢英音，可以改成 'en-GB'）
+            utterance.rate = 0.85;    // 稍微放慢一点点语速（1.0是原速），方便听清每个音节
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // 下一个新词
+        function nextReadingCard() {
+            if(!currentLevelWords || currentLevelWords.length === 0) return;
+            curReadIdx = Math.floor(Math.random() * currentLevelWords.length);
+            showCurrentWord();
+        }
+
+        // 左侧栏模块切换
+        function switchModule(moduleId, btnElement) {
+            document.querySelectorAll('.module-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            let targetPanel = document.getElementById(moduleId);
+            if(targetPanel) targetPanel.classList.add('active');
+            if(btnElement) btnElement.classList.add('active');
+        }
+
+        // 主题视觉色调切换
+        function setTheme(themeName) {
+            if (themeName === 'fresh') document.documentElement.removeAttribute('data-theme');
+            else document.documentElement.setAttribute('data-theme', themeName);
+        }
+        
+        // 卡片翻转
+        function toggleCard(id) {
+            let back = document.getElementById(id);
+            if(back) back.style.display = back.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // 首次加载初始化
+        window.onload = function() {
+            changeLevel('inter');
+        };
+    </script>
+</body>
+</html>
